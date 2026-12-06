@@ -1,8 +1,9 @@
-/* Layout: brand — white ground, charcoal ink, one magenta-red brand accent; bar ramp runs light grey → charcoal → brand red so the top of the ladder reads as the brand mark. Single light theme by choice (brand). */
+/* Layout: follows the campaign KV — dark-brown header with the khaki diamond logo and a 4-region diamond strip; warm cream ground for reading data; one colour per region (N green, NE amber, C rose, S blue). */
 :root{
-  --bg:#f4f4f6; --paper:#ffffff; --ink:#2b2b2e; --ink2:#4b4b4e; --mute:#8d8d94; --line:#e4e4e8; --track:#ededf0;
-  --brand:#e8194c; --accent:#e8194c; --good:#1f9d63; --warn:#e2a000;
-  --h0:#c9c9ce; --h1:#a9a9b0; --h2:#6f6f75; --h3:#4b4b4e; --h4:#f05a85; --h5:#e8194c;
+  --bg:#f3ede3; --paper:#fffdf8; --ink:#2e2622; --ink2:#4e443d; --mute:#8a7f72; --line:#e6dccc; --track:#ece4d6;
+  --brand:#8f8466; --accent:#2e2622; --good:#2e8540; --warn:#c77a00;
+  --h0:#ddd3c1; --h1:#c4b89b; --h2:#a69a76; --h3:#8f8466; --h4:#5e5340; --h5:#2e2622;
+  --kv-dark:#2e2622; --kv-khaki:#9c9676; --kv-n:#2e8540; --kv-ne:#e0a100; --kv-c:#d2405f; --kv-s:#2f6db5;
   --display:"Chakra Petch","Noto Sans Thai",system-ui,sans-serif; --body:"Noto Sans Thai","Chakra Petch",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -749,3 +750,24 @@ mark.nm{background:color-mix(in srgb,var(--c) 14%,transparent);color:inherit;fon
 .tl-scroll{overflow-x:auto;padding-bottom:4px}
 .tl-day{white-space:normal}.tl-day b{display:block;font-size:9px;color:var(--ink);font-weight:700;white-space:nowrap}
 .tl .tl-ev .pin{white-space:nowrap}
+
+/* ---- KV theme: dark header + regional diamond strip ---- */
+.top{background:var(--kv-dark);box-shadow:none;position:sticky}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:linear-gradient(90deg,var(--kv-n) 0 25%,var(--kv-ne) 25% 50%,var(--kv-c) 50% 75%,var(--kv-s) 75%);
+  -webkit-mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 0/16px 8px repeat-x;
+          mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 0/16px 8px repeat-x}
+.top .logo{height:56px;border-radius:8px}
+.top .brand{border-left-color:var(--kv-khaki)}
+.top .brand .eb{color:var(--kv-khaki)}
+.top .brand h1{color:#f3ede3}.top .brand h1 b{color:var(--kv-khaki)}
+.top .pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e9e1d3}
+.top .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#f3ede3}
+.top .btn:hover{border-color:var(--kv-khaki)}
+.top .btn.primary{background:var(--kv-khaki);border-color:var(--kv-khaki);color:var(--kv-dark)}
+body::before{background:var(--kv-dark)}
+.gate{background:
+  linear-gradient(135deg,transparent 0 calc(50% - 1px),rgba(156,150,118,.08) 0 calc(50% + 1px),transparent 0) 0 0/36px 36px,
+  linear-gradient(45deg,transparent 0 calc(50% - 1px),rgba(156,150,118,.08) 0 calc(50% + 1px),transparent 0) 0 0/36px 36px,
+  var(--kv-dark)}
+.gate .logo{border-radius:10px}
