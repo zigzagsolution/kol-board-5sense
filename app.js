@@ -490,7 +490,7 @@ $("#g-send").onclick=()=>{ const name=$("#g-name").value.trim(), phone=$("#g-pho
 ["#g-name","#g-phone"].forEach(sel=>$(sel).addEventListener("keydown",e=>{ if(e.key==="Enter") $("#g-send").click(); }));
 $("#g-staff-link").onclick=e=>{ e.preventDefault(); gateShow("gate-staff"); $("#g-sname").value=reviewer||""; setTimeout(()=>$("#g-code").focus(),50); };
 $("#g-back").onclick=e=>{ e.preventDefault(); gateShow("gate-form"); };
-$("#g-staff-ok").onclick=()=>{ const code=$("#g-code").value.trim(), name=$("#g-sname").value.trim(); const err=t=>{ $("#g-serr").textContent=t; $("#g-serr").hidden=false; }; if(!/^\d{4}$/.test(code)){ err("ใส่รหัส 4 หลัก"); return; } if(!name){ err("กรุณาใส่ชื่อ"); return; }
+$("#g-staff-ok").onclick=()=>{ const code=$("#g-code").value.trim(), name=$("#g-sname").value.trim(); const err=t=>{ $("#g-serr").textContent=t; $("#g-serr").hidden=false; }; if(!/^\d{4,12}$/.test(code)){ err("ใส่รหัสทีมงาน (ตัวเลข 4–12 หลัก)"); return; } if(!name){ err("กรุณาใส่ชื่อ"); return; }
   $("#g-staff-ok").disabled=true; api("staffLogin",[{vid:VID,code,name}]).then(r=>{ $("#g-staff-ok").disabled=false; if(!r||!r.ok){ err((r&&r.msg)||"รหัสไม่ถูกต้อง"); return; } gateSave({vid:VID,name,phone:"",admin:true,at:Date.now()}); reviewer=name; try{localStorage.setItem("kol_reviewer",name);}catch(e){} showName(); gateOpen(); }).catch(e=>{ $("#g-staff-ok").disabled=false; err("ตรวจรหัสไม่สำเร็จ: "+(e&&e.message||e)); }); };
 ["#g-code","#g-sname"].forEach(sel=>$(sel).addEventListener("keydown",e=>{ if(e.key==="Enter") $("#g-staff-ok").click(); }));
 $("#g-retry").onclick=()=>gateShow("gate-form");
