@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOL Approval Board — 5 Senses of Thai Creative SMEs</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=25">
+</head>
+<body>
+<div class="prog" id="prog"><i></i></div>
+<header class="top"><div class="wrap">
+  <img class="logo" src="logo.png" alt="โลโก้" width="118" height="66"><div class="brand"><div class="eb"><span class="cfg-eb">5 Senses of Thai Creative SMEs</span></div><h1>KOL <b>Approval</b> Board</h1></div>
+  <div class="live">
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span></span>
+    <span class="pill" id="stamp">อัปเดตล่าสุด —</span>
+    <button class="btn" id="who" type="button" title="เปลี่ยนชื่อผู้พิจารณา">👤 <span id="who-n">ยังไม่ระบุชื่อ</span></button>
+    <button class="btn adm-btn" id="adm-btn" type="button" hidden>🔔 คำขอเข้าดู <b id="adm-n">0</b></button>
+    <button class="btn" id="refresh" type="button">รีเฟรช</button>
+    <button class="btn" id="xls" type="button" title="ดาวน์โหลดรายชื่อ KOL ทั้งหมด พร้อมผลพิจารณาของลูกค้า เป็นไฟล์ Excel">⬇ Excel</button>
+    <button class="btn present-btn" id="present" type="button" title="โหมดนำเสนอ (เต็มจอ ซ่อนปุ่มติ๊ก)">▶ นำเสนอ</button>
+  </div>
+</div>
+<nav class="tabs wrap" id="tabs">
+  <button type="button" class="tab active" data-tab="review">✓ พิจารณา <b id="t-review">0</b></button>
+  <button type="button" class="tab" data-tab="team">★ ทีม <span id="t-target">90</span> คน <b id="t-team">0/90</b></button>
+  <button type="button" class="tab" data-tab="plan">📅 แผนระยะ <b id="t-plan">0</b></button>
+  <button type="button" class="tab" data-tab="sched">🗓 ตารางโพสต์ <b id="t-sched">0</b></button>
+</nav></header>
+
+<main class="wrap">
+  <div class="msg" id="msg" hidden></div>
+  <div class="page" data-page="review">
+  <section class="band">
+    <div class="box">
+      <h2>ภาพรวม</h2>
+      <div class="big">
+        <div><div class="l">KOL ทั้งหมด</div><div class="v" id="k-n">0</div></div>
+        <div><div class="l">Reach รวม</div><div class="v" id="k-reach">0</div></div>
+        <div><div class="l">ยืนยัน / ตัดออก</div><div class="v"><span id="k-pass" style="color:var(--good)">0</span><span style="color:var(--mute);font-weight:500"> / </span><span id="k-fail" style="color:var(--accent)">0</span></div></div>
+      </div>
+      <div class="share" id="share"></div>
+      <div class="share-l" id="share-l"></div>
+      <div class="share-l" id="rev-l" style="margin-top:6px"></div>
+    </div>
+    <div class="box">
+      <h2>จำนวนคนในแต่ละระดับ <span style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute)">(กดเพื่อกรอง)</span></h2>
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+
+  <section class="box zoom-box" id="zoom-box"></section>
+
+  <section class="feed" id="feed" hidden>
+    <div class="h"><strong>มีอัปเดตใหม่</strong><span id="feed-n" style="color:var(--mute);font-size:13px"></span><button class="btn" id="ack" type="button" style="margin-left:auto">รับทราบแล้ว</button></div>
+    <ul id="feed-list"></ul>
+  </section>
+
+  <div class="cta"><div><div class="t">มี KOL ที่อยากเพิ่มเข้ามา?</div><div class="s">กรอกชื่อ/ลิงก์ ทีมจะตรวจสอบและใส่ในแผนให้ — ทุกคนที่มีลิงก์นี้เพิ่มได้</div></div><button class="btn primary" id="suggest" type="button">+ เพิ่ม KOL ใหม่ ตรงนี้กด</button></div>
+  <div class="ctl">
+    <input id="q" type="search" placeholder="ค้นหาชื่อ / หมวด / Code…" autocomplete="off">
+    <div class="chips" id="rvchips"></div>
+  </div>
+  <div class="ctl" id="codechips" hidden></div>
+
+  <section class="ladder">
+    <div class="axis"><span>#</span><span>KOL</span><div class="ticks" id="ticks"></div><span style="text-align:right">ผู้ติดตาม</span><span style="text-align:right">ยืนยัน / ตัดออก</span></div>
+    <div id="rows"><div class="skel" id="skel"></div></div>
+  </section>
+
+  </div><!-- /review -->
+
+  <div class="page" data-page="team" hidden>
+    <section class="box team-head">
+      <div class="team-prog">
+        <div class="tp-ring" id="tp-ring" style="--p:0"><i><b id="tp-n">0</b><small>/ <span id="tp-t">50</span></small></i></div>
+        <div class="tp-txt">
+          <h2>ทีม KOL <span id="tp-t2">50</span> คน</h2>
+          <div class="tp-line" id="tp-line">ผ่านแล้ว 0 · เหลืออีก 50 ช่อง</div>
+          <div class="tp-warn" id="tp-warn" hidden></div>
+        </div>
+        <div class="tp-stats" id="tp-stats"></div>
+      </div>
+      <div class="tor" id="tor"></div>
+    </section>
+    <section class="box"><h2>ช่องในทีม <span class="h-sub">ทีมงานคัดมาให้แล้ว · เรียงตาม reach · ว่าง = รอเติม</span></h2><div class="slots" id="slots"></div><div class="spare" id="spare" hidden></div></section>
+    <section class="band">
+      <div class="box"><h2>ระดับผู้ติดตามของทีม</h2><div class="mix" id="mix-tier"></div></div>
+      <div class="box"><h2>สมดุลหมวดคอนเทนต์</h2><div class="mix" id="mix-cat"></div></div>
+    </section>
+  </div><!-- /team -->
+
+  <div class="page" data-page="plan" hidden>
+    <div class="ctl plan-mode"><div class="seg" id="plan-seg"><button type="button" class="active" data-m="manual">✋ จัดเอง</button><button type="button" data-m="ai">✨ จัดให้อัตโนมัติ</button></div><span class="seg-l" id="plan-who"></span></div>
+    <section class="box tl" id="timeline"></section>
+    <div id="plan-manual">
+    <p class="plan-note hash">Hashtag กลาง: <b id="hash-l"></b> · ทุกโพสต์แนบลิงก์/QR ลงทะเบียนรายคน เพื่อวัดผลและเป็นหลักฐานรายงาน PR</p>
+    <section class="phases" id="phases"></section>
+    
+    <section class="box">
+      <h2>จัด KOL ลงระยะ <span class="h-sub">ทุกคนในทีม (ยกเว้นที่ตัดออก) · 1 คน = 1 งาน · ขั้นต่ำ TOR: กทม. ≥30 · ภูมิภาคละ ≥15</span></h2>
+      <div class="plan-list" id="plan-list"></div>
+    </section>
+    </div>
+    <div id="plan-ai" hidden>
+      <section class="box ai-head">
+        <div class="ai-top"><div><h2>✨ แผนที่แนะนำ (กติกาที่อธิบายได้)</h2><div class="ai-tag">เป็นการนำเสนอแผน — สามารถปรับแก้ไขได้ทุกคน</div></div><div class="ai-acts"><button class="btn primary" type="button" id="ai-apply-all">ใช้แผนนี้ทั้งหมด</button><button class="btn" type="button" id="ai-apply-unset">ใช้เฉพาะคนที่ยังไม่จัด</button></div></div>
+        <div class="ai-steps">
+          <div class="step" style="--ph:#2b2b2e"><span class="k">1</span><div><b>บัญชีในพื้นที่ → งานภูมิภาคนั้น</b><span>คนในพื้นที่มางานได้จริง นับเป็น KPI "เข้าร่วมงาน" (ภูมิภาคละ ≥15) และพาคนใกล้ ๆ มาด้วย</span></div></div>
+          <div class="step" style="--ph:#c8742b"><span class="k">2</span><div><b>สื่อมวลชน + reach สูง → แถลงข่าว กทม.</b><span>สร้างการรับรู้ระดับประเทศ ประกาศวันงานทั้ง 4 ภูมิภาค และนับ KPI แถลงข่าว (≥30)</span></div></div>
+          <div class="step" style="--ph:#2f7d5b"><span class="k">3</span><div><b>เติมทุกงานให้ถึงขั้นต่ำ TOR ก่อน</b><span>ที่เหลือเกลี่ยตามสัดส่วนขั้นต่ำ ย้ายเฉพาะคนที่ไม่ผูกพื้นที่</span></div></div>
+        </div>
+        <div class="ai-kpi" id="ai-kpi"></div>
+        <p class="ai-sum" id="ai-sum"></p>
+      </section>
+      <section class="phases ai" id="ai-phases"></section>
+      <section class="box"><h2>เหตุผลรายคน</h2><div class="ai-list" id="ai-list"></div></section>
+    </div>
+    <section class="box pr-why" id="pr-why">
+      <div class="pw-head"><h2>ทำไมต้องโพสต์ก่อนงานแต่ละที่ <span class="h-sub">หลักการ PR / Influencer สำหรับงานอีเวนต์หลายภูมิภาค</span></h2>
+        <div class="pw-cap">เป้าหมาย: โพสต์ส่วนใหญ่ออกภายใน 14 วันก่อนเปิดงานแต่ละที่ — คนตัดสินใจ "มา" ก่อนวันงาน ไม่ใช่ในวันงาน</div>
+      </div>
+      <div class="pw-grid">
+        <div class="pw"><b>1 · แต่ละภูมิภาคมีจังหวะของตัวเอง</b><span>งาน 5 ที่ไม่พร้อมกัน จึงจัด KOL เป็นรายงาน แต่ละงานมีช่วงโปรโมตของตัวเอง ไม่แย่งความสนใจกัน</span></div>
+        <div class="pw"><b>2 · ความถี่ที่ได้ผล</b><span>คนต้องเห็นข้อความเดียวกัน ≥3 ครั้งจากหลายแหล่งก่อนตัดสินใจ — KOL หลายคนโพสต์ในสัปดาห์เดียวกันก่อนงานจึงได้ผลกว่ากระจายห่าง ๆ</span></div>
+        <div class="pw"><b>3 · อัลกอริทึมมีช่วงหน่วง</b><span>คลิป TikTok/Reels ทำยอดส่วนใหญ่ใน 2–5 วันหลังโพสต์ บัญชี reach สูงจึงควรโพสต์ 5–10 วันก่อนงาน</span></div>
+        <div class="pw"><b>4 · นับ KPI ได้จริง</b><span>TOR นับสื่อ/KOL ที่ "เข้าร่วมงาน" — เก็บใบลงทะเบียน + ภาพถ่าย + ลิงก์โพสต์ของทุกคน ใช้ในรายงานสรุปผล PR (4.7.6)</span></div>
+      </div>
+    </section>
+  </div><!-- /plan -->
+
+  <div class="page" data-page="sched" hidden>
+    <section class="box sc-head"><div><h2>ตารางโพสต์ <span class="h-sub">ลากรูป KOL ไปวางในช่องวัน · 1 คน = 1 โพสต์ · กดรูปเพื่อดู/แก้แนวคอนเทนต์ · มือถือ: แตะชื่อแล้วแตะวัน</span></h2><p class="sc-sum" id="sc-sum"></p></div><div class="ai-acts"><button class="btn primary" type="button" id="sc-auto">✨ ใช้วันที่แนะนำ (เฉพาะคนที่ยังไม่มีวัน)</button><button class="btn" type="button" id="sc-undo">↶ ย้อนกลับ</button><button class="btn" type="button" id="sc-clear">ล้างทั้งหมด</button></div></section>
+    <section class="box sc-wrap"><div class="sc" id="sc"></div></section>
+    <section class="box"><h2>รายการโพสต์ + แนวคอนเทนต์ <span class="h-sub">ร่างให้ทุกโพสต์อัตโนมัติ · กดแถวเพื่อแก้/บันทึก · สีสถานะ: วางแผน · บรีฟแล้ว · ส่งดราฟต์ · โพสต์แล้ว</span></h2><div class="plist" id="plist"></div></section>
+  </div><!-- /sched -->
+
+  
+  <div class="foot">
+    <span>ข้อมูลอัปเดตอัตโนมัติทุก 30 วินาที · ผลพิจารณาบันทึกทันทีที่กด · ระบบบันทึกการใช้งานเพื่อติดตามการพิจารณา</span><span style="margin-left:auto;font-family:var(--display);color:var(--ink2)" class="cfg-brand">5 Senses of Thai Creative SMEs</span>
+  </div>
+</main>
+<div class="modal" id="modal" hidden><div class="card"><h3>คุณชื่ออะไร?</h3><p>ใส่ชื่อก่อนติ๊กผล เพื่อให้ทีมรู้ว่าใครเป็นผู้พิจารณาแต่ละราย</p><input id="name-in" type="text" placeholder="เช่น คุณเอ ฝ่ายการตลาด" maxlength="60" autocomplete="name"><div class="acts"><button class="btn" id="name-cancel" type="button">ยกเลิก</button><button class="btn primary" id="name-ok" type="button">บันทึกชื่อ</button></div></div></div>
+<div class="modal" id="smodal" hidden><div class="card" style="max-width:440px"><h3>เพิ่ม KOL ใหม่</h3><p>กรอกเท่าที่รู้ ทีมจะตรวจสอบและเพิ่มในแผนให้</p>
+<input id="s-name" type="text" placeholder="ชื่อบัญชี / ชื่อช่อง *" maxlength="80">
+<input id="s-link" type="url" placeholder="ลิงก์โปรไฟล์ (TikTok / FB / IG)" maxlength="300">
+<input id="s-f" type="text" placeholder="ยอดผู้ติดตาม เช่น 120K (ถ้ารู้)" maxlength="20">
+<input id="s-cat" type="text" placeholder="หมวด เช่น กิน/คาเฟ่/ท่องเที่ยว" maxlength="80">
+<input id="s-note" type="text" placeholder="เหตุผลที่เพิ่ม / หมายเหตุ" maxlength="300">
+<div class="acts"><button class="btn" id="s-cancel" type="button">ยกเลิก</button><button class="btn primary" id="s-ok" type="button">บันทึก</button></div></div></div>
+<div class="modal" id="rmodal" hidden><div class="card" style="max-width:440px"><h3 id="r-title">ไม่ผ่านเพราะอะไร?</h3><p>จิ้มเลือกเหตุผล (เลือกได้มากกว่า 1) แล้วกดบันทึก</p>
+<div class="reasons" id="r-chips"></div>
+<input id="r-note" type="text" placeholder="เหตุผลเพิ่มเติม (ถ้ามี)" maxlength="200">
+<div class="acts"><button class="btn" id="r-cancel" type="button">ยกเลิก</button><button class="btn primary" id="r-ok" type="button">ตัดออกจากทีม</button></div></div></div>
+<div class="modal" id="pmodal" hidden><div class="card pcard" id="pcard"></div></div>
+<div class="modal" id="umodal" hidden><div class="card" style="max-width:440px"><h3>ย้อนกลับไปเวอร์ชันก่อนหน้า</h3><p>ระบบเก็บสำเนาอัตโนมัติทุกครั้งก่อน "ล้าง" หรือ "ใช้วันที่แนะนำ" (เก็บล่าสุด 20 ครั้ง) เลือกเวอร์ชันที่จะกู้คืน</p><div class="ulist" id="ulist">กำลังโหลด…</div><div class="acts"><button class="btn" id="u-cancel" type="button">ปิด</button></div></div></div>
+<div class="gate" id="gate" hidden>
+  <div class="gc" id="gate-form">
+    <img class="logo" src="logo.png" alt="โลโก้"><div class="eb"><span class="cfg-eb">5 Senses of Thai Creative SMEs</span></div><h1>KOL <b>Approval</b> Board</h1>
+    <p>บอร์ดนี้เปิดให้เฉพาะผู้ได้รับอนุญาต กรอกชื่อและเบอร์โทร ทีมงานจะอนุมัติให้ภายในไม่กี่นาที</p>
+    <label for="g-name">ชื่อ–นามสกุล / บริษัท</label><input id="g-name" type="text" maxlength="60" autocomplete="name" placeholder="เช่น คุณเอ · TCEB">
+    <label for="g-phone">เบอร์โทร</label><input id="g-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08x-xxx-xxxx">
+    <div class="g-err" id="g-err" hidden></div>
+    <button class="btn primary" id="g-send" type="button">ขอเข้าดูบอร์ด</button>
+    <div class="alt">ทีมงาน? <a href="#" id="g-staff-link">ใส่รหัสเข้าใช้งาน</a></div>
+    <div class="foot">ข้อมูลใช้เพื่อยืนยันตัวตนเท่านั้น</div>
+  </div>
+  <div class="gc" id="gate-staff" hidden>
+    <img class="logo" src="logo.png" alt="โลโก้"><div class="eb">สำหรับทีมงาน</div><h1 style="font-size:20px">เข้าใช้งานด้วยรหัส</h1>
+    <label for="g-code">รหัส 4 หลัก</label><input id="g-code" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <label for="g-sname">ชื่อ</label><input id="g-sname" type="text" maxlength="40" placeholder="ชื่อของคุณ">
+    <div class="g-err" id="g-serr" hidden></div>
+    <button class="btn primary" id="g-staff-ok" type="button">เข้าใช้งาน</button>
+    <div class="alt"><a href="#" id="g-back">← กลับไปขอเข้าดู</a></div>
+  </div>
+  <div class="gc wait" id="gate-wait" hidden>
+    <img class="logo" src="logo.png" alt="โลโก้"><div class="ring"></div><h2>ส่งคำขอแล้ว — รอการอนุมัติ</h2>
+    <div class="who" id="g-who"></div>
+    <p>ทีมงานได้รับแจ้งทาง LINE แล้ว หน้านี้จะเปิดให้เองทันทีที่อนุมัติ ไม่ต้องรีเฟรช</p>
+    <div class="st" id="g-st">ตรวจสถานะอัตโนมัติทุก 10 วินาที</div>
+    <div class="foot">ถ้ารอนานกว่า 10 นาที ติดต่อทีมงาน</div>
+  </div>
+  <div class="gc wait" id="gate-denied" hidden>
+    <img class="logo" src="logo.png" alt="โลโก้"><h2>ยังไม่ได้รับอนุญาต</h2><p id="g-dmsg">คำขอนี้ถูกปฏิเสธ หากคิดว่าผิดพลาด ติดต่อทีมงาน</p>
+    <button class="btn" id="g-retry" type="button">ขอใหม่</button>
+  </div>
+</div>
+<div class="modal" id="amodal" hidden><div class="card" style="max-width:520px"><h3>🔔 คำขอเข้าดูบอร์ด</h3><p>อนุมัติแล้วหน้าของผู้ขอจะเปิดเอง · เบอร์ที่เคยอนุมัติจะผ่านอัตโนมัติในครั้งถัดไป</p><div class="alist" id="alist">กำลังโหลด…</div><div class="acts"><button class="btn" id="a-close" type="button">ปิด</button></div></div></div>
+
+<div class="modal" id="kmodal" hidden><div class="card kcard" id="kcard"></div></div>
+<div class="ov" id="ov" hidden><div class="ring" style="--p:0"><i id="ov-p">0%</i></div><div class="lb" id="ov-l">กำลังโหลดข้อมูล…</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js?v=1"></script>
+<script src="app.js?v=28"></script>
+</body>
+</html>
