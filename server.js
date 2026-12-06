@@ -1,6 +1,6 @@
 /* KOL Approval Board — server logic (Code.gs โหลดไฟล์นี้จาก GitHub → แก้ใน repo แล้วมีผลใน ~1–2 นาที ไม่ต้อง Deploy) */
 const PROPS_ = PropertiesService.getScriptProperties();
-const SOURCE_ID   = PROPS_.getProperty("SOURCE_ID") || ""; // id ของชีตรายชื่อ KOL — ใส่ใน Script Properties: SOURCE_ID (ต้องแชร์ชีตให้บัญชีที่รันสคริปต์)
+const SOURCE_ID   = PROPS_.getProperty("SOURCE_ID") || "1_z2pAuGktR8bAv19tNYt_LRKk9M-p7LgSHQ17k2ytfI"; // id ของชีตรายชื่อ KOL — ใส่ใน Script Properties: SOURCE_ID (ต้องแชร์ชีตให้บัญชีที่รันสคริปต์)
 const SOURCE_TAB  = "";   // เว้นว่าง = แท็บแรก
 const REVIEW_NAME = "KOL Reviews — 5 Senses of Thai Creative SMEs";
 /* ตัวเลือกเหตุผล "ไม่ผ่าน" — แก้ตรงนี้ได้เลย */

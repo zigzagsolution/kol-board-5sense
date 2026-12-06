@@ -15,7 +15,7 @@ Settings → Pages → Deploy from branch → `main` / root
 
 | Property | ค่า |
 |---|---|
-| `SOURCE_ID` | id ของชีตรายชื่อ KOL (ส่วนกลางของลิงก์ชีต) |
+| `SOURCE_ID` | (ไม่ใส่ก็ได้) ค่าเริ่มต้น = ชีตรายชื่อ KOL ชุดเดียวกับบอร์ดต้นแบบ · ใส่เมื่อจะเปลี่ยนชีต |
 | `LINE_TOKEN` | Channel access token ของ LINE OA (Messaging API) |
 | `LINE_TO` | userId/groupId ที่รับแจ้งเตือน (หลายค่าคั่นด้วย ,) |
 | `APP_URL` | https://zigzagsolution.github.io/kol-board-5sense/ |
