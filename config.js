@@ -19,8 +19,8 @@ window.KOL_CONFIG = {
   TOR_LABEL: "KPI TOR 4.7.7 · สื่อ/KOL เข้าร่วมงาน",
 
   // ป้ายผู้แนะนำ: รหัสในคอลัมน์ CODE ของชีต → ชื่อที่โชว์ (เว้นว่าง = ชื่อ AGENCY)
-  CODE_LABEL: {},
-  CODE_SOFT: [],
+  CODE_LABEL: { PANU:"P'PANU Recommend" },
+  CODE_SOFT: ["BEE"],
 
   // ระยะแคมเปญ = งานแต่ละที่ · from/to = วันงาน (YYYY-MM-DD) · lead = วันโปรโมตก่อนงาน · min = ขั้นต่ำ TOR
   // match = คำที่บอกว่าบัญชีอยู่พื้นที่นั้น (ใช้ตอน "จัดให้อัตโนมัติ") · bkk:true = งานแถลงข่าวกรุงเทพฯ
