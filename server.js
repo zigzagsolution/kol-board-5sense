@@ -375,10 +375,11 @@ function fetchAvatars(p) {
     const h = String(it.h||"").replace(/^@/, "").trim(), key = avKey_(it.name);
     if (!h || !key) return { h: h, ok: false, err: "missing" };
     try {
-      const html = UrlFetchApp.fetch("https://www.tiktok.com/@" + encodeURIComponent(h), { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "th-TH,th;q=0.9" } }).getContentText();
-      const m = html.match(/"avatarThumb":"([^"]+)"/) || html.match(/"avatarMedium":"([^"]+)"/);
+      const res = UrlFetchApp.fetch("https://www.tiktok.com/@" + encodeURIComponent(h), { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "th-TH,th;q=0.9" } });
+      const html = res.getContentText();
+      const m = html.match(/"avatarThumb":"([^"]+)"/) || html.match(/"avatarMedium":"([^"]+)"/) || html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
       const fm = html.match(/"followerCount":(\d+)/);
-      if (!m) return { h: h, ok: false, err: "no avatar" };
+      if (!m) return { h: h, ok: false, err: "no avatar", code: res.getResponseCode(), len: html.length, hint: (html.match(/<title>[^<]*<\/title>/) || [""])[0].slice(0, 80) };
       const url = JSON.parse('"' + m[1] + '"');
       const blob = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getBlob();
       const data = "data:" + (blob.getContentType() || "image/jpeg") + ";base64," + Utilities.base64Encode(blob.getBytes());
