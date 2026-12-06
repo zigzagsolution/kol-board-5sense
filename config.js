@@ -1,7 +1,7 @@
 /* ตั้งค่าหน้าเว็บ — แก้ไฟล์นี้ไฟล์เดียวเมื่อเปลี่ยนแคมเปญ (ห้ามใส่รหัส/token ในไฟล์นี้ เพราะ repo เป็น public) */
 window.KOL_CONFIG = {
   // URL ของ Web app (ลงท้าย /exec) จาก Apps Script → Deploy → Manage deployments
-  APP_URL: "",
+  APP_URL: "https://script.google.com/macros/s/AKfycbxDxY4x5niVB1d_a8zw2xfcpcgyPzAF8GN7Hhl5aemj_rwnzokULHji4kEzteDGDCPp/exec",
 
   // เป้าจำนวน KOL ในทีม (TOR 4.7.7: กทม. ≥30 + 4 ภูมิภาค × ≥15 = ≥90)
   TARGET: 90,
