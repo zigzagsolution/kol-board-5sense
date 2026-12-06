@@ -53,9 +53,11 @@ let data=[], baseline=null, filterTier="", q="", scale="sqrt", filterRv="", filt
 /* รูปโปรไฟล์: avatars/map.json (ชื่อ→ไฟล์) โหลดครั้งเดียว */
 let AV={}; fetch("avatars/map.json?v="+Date.now()).then(r=>r.json()).then(m=>{ AV=m||{}; render(); }).catch(()=>{});
 const normName=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[^a-z0-9ก-๙]/g,"");
-function avatarEl(d){ const f=AV[normName(d.name)]; const ini=esc(String(d.name||"?").trim().replace(/^[^a-zA-Zก-๙0-9]+/,"").slice(0,1).toUpperCase()||"?");
-  return f?`<div class="av"><img src="avatars/${f}" alt="" loading="lazy" width="40" height="40"></div>`:`<div class="av av-txt">${ini}</div>`; }
-const avSrc=d=>{ const f=AV[normName(d.name)]; return f?"avatars/"+f:""; };
+let AVD={}; const avData=d=>AVD[normName(d.name)]||"";
+function avatarEl(d){ const f=AV[normName(d.name)], dd=!f&&avData(d); const ini=esc(String(d.name||"?").trim().replace(/^[^a-zA-Zก-๙0-9]+/,"").slice(0,1).toUpperCase()||"?");
+  return (f||dd)?`<div class="av"><img src="${f?"avatars/"+f:dd}" alt="" loading="lazy" width="40" height="40"></div>`:`<div class="av av-txt">${ini}</div>`; }
+const avSrc=d=>{ const f=AV[normName(d.name)]; return f?"avatars/"+f:avData(d); };
+let avLoaded=false; function loadAvatars(){ if(avLoaded) return; avLoaded=true; api("listAvatars",[]).then(m=>{ AVD=m||{}; if(Object.keys(AVD).length) render(); }).catch(()=>{ avLoaded=false; }); }
 const iniOf=d=>esc(String(d.name||"?").trim().replace(/^[^a-zA-Zก-๙0-9]+/,"").slice(0,1).toUpperCase()||"?");
 let POSTS={}; /* key = rid_day → {format,brief,status,link,by} */
 const STATUS=[["plan","วางแผน"],["brief","บรีฟแล้ว"],["draft","ส่งดราฟต์"],["done","โพสต์แล้ว"]];
@@ -467,7 +469,7 @@ function progStart(){ const el=$("#prog"); el.classList.remove("done"); prog.v=0
   prog.t=setInterval(()=>{ const s=(Date.now()-t0)/1000; prog.v=Math.min(92,Math.round(100*(1-Math.exp(-s/4)))); el.firstElementChild.style.width=prog.v+"%"; setStatus("warn",`กำลังโหลดข้อมูล… ${prog.v}%`); if(!$("#ov").hidden) ovSet(prog.v,true); if(s>40){ clearInterval(prog.t); setStatus("warn","โหลดช้าผิดปกติ"); showMsg("โหลดนานเกิน 40 วินาที — ลองกดรีเฟรช หรือตรวจว่าสคริปต์ได้รับสิทธิ์เข้าถึงชีตแล้ว (เปิด Apps Script → รัน setup)"); } },200); }
 function progDone(){ clearInterval(prog.t); prog.manual=false; const el=$("#prog"); el.firstElementChild.style.width="100%"; el.classList.add("done"); if(!$("#ov").hidden){ ovSet(100,true); setTimeout(()=>ovSet(100,false),350); } }
 function skeleton(n){ const s=$("#skel"); if(!s) return; s.innerHTML=Array.from({length:n},(_,i)=>`<div><span style="width:28px"></span><span style="width:${120+((i*37)%90)}px"></span><span style="flex:1;max-width:${30+((i*53)%50)}%"></span><span style="width:50px"></span></div>`).join(""); }
-function load(){ progStart(); setStatus("warn","กำลังโหลดข้อมูล… 0%"); api("getData",[]).then(p=>{ try{ applyPayload(p); }catch(e){ setStatus("warn","อ่านข้อมูลไม่ได้"); showMsg("อ่านข้อมูลจากชีตไม่ได้ — ตรวจรูปแบบตารางต้นทาง"); } })
+function load(){ progStart(); setStatus("warn","กำลังโหลดข้อมูล… 0%"); api("getData",[]).then(p=>{ try{ applyPayload(p); loadAvatars(); }catch(e){ setStatus("warn","อ่านข้อมูลไม่ได้"); showMsg("อ่านข้อมูลจากชีตไม่ได้ — ตรวจรูปแบบตารางต้นทาง"); } })
   .catch(err=>{ clearInterval(prog.t); ovSet(0,false); const m=String(err&&err.message||err); if(/ยังไม่ได้รับอนุญาต|ถูกปฏิเสธ/.test(m)){ try{ localStorage.removeItem("kol_access"); }catch(e){} ACCESS=null; gateShow(/ปฏิเสธ/.test(m)?"gate-denied":"gate-form"); return; } setStatus("warn","โหลดไม่สำเร็จ"); showMsg("โหลดข้อมูลไม่สำเร็จ: "+m); }); }
 $("#refresh").onclick=()=>{ prog.manual=true; load(); }; showName(); skeleton(8);
 /* ===== ประตูหน้าแรก: ขอสิทธิ์ → ทีมงานอนุมัติ ===== */

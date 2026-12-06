@@ -365,4 +365,34 @@ function listKolStats() {
 }
 function listKolData() { return { links: listKolLinks(), stats: listKolStats() }; }
 
-return { getData, setReview, setPhase, setPhases, setDates, setDatesMany, setPost, snapshotDates, listSnapshots, restoreSnapshot, pmLogin, requestAccess, accessStatus, approveByLink, staffLogin, listAccess, setAccess, addSuggestion, logEvents, addKolLink, listKolLinks, addKolStats, listKolStats, listKolData };
+/** รูปโปรไฟล์ของ KOL ที่เพิ่มใหม่: ทีมงานสั่งดึงจาก TikTok แล้วเก็บในแท็บ Avatars (key = ชื่อแบบ normalize) */
+const avKey_ = s => String(s||"").normalize("NFC").toLowerCase().replace(/[^a-z0-9\u0E01-\u0E59]/g, "");
+function fetchAvatars(p) {
+  admin_(p);
+  const list = (p && p.items || []).slice(0, 15), sh = tab_("Avatars", ["key","ชื่อ","handle","รูป","ผู้ติดตาม","เวลา"]);
+  const vals = sh.getDataRange().getValues(), rowOf = {}; for (let i = 1; i < vals.length; i++) rowOf[String(vals[i][0])] = i + 1;
+  return list.map(it => {
+    const h = String(it.h||"").replace(/^@/, "").trim(), key = avKey_(it.name);
+    if (!h || !key) return { h: h, ok: false, err: "missing" };
+    try {
+      const html = UrlFetchApp.fetch("https://www.tiktok.com/@" + encodeURIComponent(h), { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "th-TH,th;q=0.9" } }).getContentText();
+      const m = html.match(/"avatarThumb":"([^"]+)"/) || html.match(/"avatarMedium":"([^"]+)"/);
+      const fm = html.match(/"followerCount":(\d+)/);
+      if (!m) return { h: h, ok: false, err: "no avatar" };
+      const url = JSON.parse('"' + m[1] + '"');
+      const blob = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getBlob();
+      const data = "data:" + (blob.getContentType() || "image/jpeg") + ";base64," + Utilities.base64Encode(blob.getBytes());
+      if (data.length > 45000) return { h: h, ok: false, err: "too big" };
+      const row = [key, String(it.name).slice(0,80), h, data, fm ? Number(fm[1]) : "", new Date()];
+      if (rowOf[key]) sh.getRange(rowOf[key], 1, 1, row.length).setValues([row]); else { sh.appendRow(row); rowOf[key] = sh.getLastRow(); }
+      return { h: h, ok: true, f: fm ? Number(fm[1]) : null, bytes: data.length };
+    } catch (err) { return { h: h, ok: false, err: String(err && err.message || err).slice(0, 120) }; }
+  });
+}
+function listAvatars(p) {
+  auth_(p);
+  const ss = reviewSheet_().getParent(), sh = ss.getSheetByName("Avatars"); if (!sh) return {};
+  const vals = sh.getDataRange().getValues(), out = {}; for (let i = 1; i < vals.length; i++) if (vals[i][0] && vals[i][3]) out[String(vals[i][0])] = String(vals[i][3]);
+  return out;
+}
+return { getData, setReview, setPhase, setPhases, setDates, setDatesMany, setPost, snapshotDates, listSnapshots, restoreSnapshot, pmLogin, requestAccess, accessStatus, approveByLink, staffLogin, listAccess, setAccess, addSuggestion, logEvents, addKolLink, listKolLinks, addKolStats, listKolStats, listKolData, fetchAvatars, listAvatars };
