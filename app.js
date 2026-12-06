@@ -87,10 +87,9 @@ function render(){ try{ renderTimeline(); }catch(e){} try{ const qv=$("#q").valu
   const max=Math.max(...sorted.map(d=>d.f||0),1), reach=sorted.reduce((s,d)=>s+(d.f||0),0), upd=data.filter(statusOf);
   $("#k-n").textContent=data.length; $("#k-reach").textContent=fmtN(reach);
   const np=data.filter(d=>rvOf(d)==="pass").length, nf=data.filter(d=>rvOf(d)==="fail").length, nw=data.length-np-nf;
-  renderZoom();
   $("#k-pass").textContent=np; $("#k-fail").textContent=nf;
   $("#rev-l").textContent=`อยู่ในทีม ${data.length-nf} คน · ยืนยันแล้ว ${np} · ยังไม่ได้ดู ${nw} · ตัดออก ${nf}`+(upd.length?` · อัปเดตใหม่ ${upd.length}`:"");
-  $("#rvchips").innerHTML=[["","ทั้งหมด",data.length],["pass","ยืนยันแล้ว",np],["fail","ตัดออก",nf],["wait","ยังไม่ได้ดู",nw],["zoom","📹 เข้า ZOOM ได้",data.filter(zoomOf).length]].map(([k,l,n])=>`<button type="button" class="chip${filterRv===k?" active":""}" data-k="${k}">${l} <b>${n}</b></button>`).join("");
+  $("#rvchips").innerHTML=[["","ทั้งหมด",data.length],["pass","ยืนยันแล้ว",np],["fail","ตัดออก",nf],["wait","ยังไม่ได้ดู",nw]].filter(Boolean).map(([k,l,n])=>`<button type="button" class="chip${filterRv===k?" active":""}" data-k="${k}">${l} <b>${n}</b></button>`).join("");
   $("#rvchips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filterRv=b.dataset.k;logEv("filter","rv:"+(b.dataset.k||"all"));render();});
   const codeKey=d=>codeSoft(d.code)?"_AG":d.code; const codes=[...new Set(data.map(codeKey))].sort((a,b)=>a==="_AG"?1:b==="_AG"?-1:a.localeCompare(b)); const cc=$("#codechips"); cc.hidden=codes.length<2;
   cc.innerHTML=[["*","ทั้งหมด",data.length]].concat(codes.map(c=>[c,c==="_AG"?AGENCY+" แนะนำ":codeLabel(c),data.filter(d=>codeKey(d)===c).length])).map(([k,l,n])=>`<button type="button" class="chip code${(filterCode||"*")===k?" active":""}${k==="_AG"?" soft":""}" data-k="${esc(k)}">${esc(l)} <b>${n}</b></button>`).join("");
@@ -406,9 +405,9 @@ function rowEl(d,rankOf,reach,max,isNew){
       <div class="who">${avatarEl(d)}<div class="who-t"><div class="nm">${nm}${codeLabel(d.code)?`<span class="badge code${codeSoft(d.code)?" soft":""}" title="${codeSoft(d.code)?AGENCY+" แนะนำ":"Code: "+esc(d.code)}">${esc(codeLabel(d.code))}</span>`:""}${d.artist?`<span class="badge art">ARTIST</span>`:""}${d.sug?`<span class="badge sug" title="เพิ่มโดย ${esc(d.by)}">เพิ่มใหม่ · ${esc(d.by||"ลูกค้า")}</span>`:""}${st?`<span class="badge ${st}">${st==="new"?"NEW":"EDIT"}</span>`:""}</div><div class="ct" title="${esc(d.cat)}">${esc(d.cat||"—")}</div>${condHTML(d)}</div></div>
       <div class="trk" title="${fmtN(d.f)} ผู้ติดตาม"><div class="fill" style="width:${(widthOf(d.f,max)*100).toFixed(2)}%;background:${heat(d.f)}"></div></div>
       <div class="val">${fmtN(d.f)}<small>${d.f?Math.round(d.f/reach*1000)/10+"% ของ reach":"ไม่ระบุ"}</small></div>
-      <div class="rvw"><span class="rv-lbl ${rv||"wait"}">${rv==="pass"?"✓ ยืนยัน":rv==="fail"?"✗ ตัดออก":"ในทีม"}</span><div class="rv" title="ติ๊กผลพิจารณา"><button type="button" class="pass${rv==="pass"?" on":""}" data-s="pass">✓ ผ่าน</button><button type="button" class="fail${rv==="fail"?" on":""}" data-s="fail">✗ ตัดออก</button></div>${zoomHTML(d)}${rv&&R.by?`<div class="meta" title="${esc((R.by||"")+(R.reason?" · "+R.reason:""))}"><b>${rv==="fail"?"✗":"✓"} ${esc(R.by)}</b>${R.reason?` · ${esc(R.reason)}`:""}</div>`:""}${histLine(d)?`<div class="meta" title="${esc(histLine(d))}">${esc(histLine(d))}</div>`:""}</div>`;
+      <div class="rvw"><span class="rv-lbl ${rv||"wait"}">${rv==="pass"?"✓ ยืนยัน":rv==="fail"?"✗ ตัดออก":"ในทีม"}</span><div class="rv" title="ติ๊กผลพิจารณา"><button type="button" class="pass${rv==="pass"?" on":""}" data-s="pass">✓ ผ่าน</button><button type="button" class="fail${rv==="fail"?" on":""}" data-s="fail">✗ ตัดออก</button></div>${rv&&R.by?`<div class="meta" title="${esc((R.by||"")+(R.reason?" · "+R.reason:""))}"><b>${rv==="fail"?"✗":"✓"} ${esc(R.by)}</b>${R.reason?` · ${esc(R.reason)}`:""}</div>`:""}${histLine(d)?`<div class="meta" title="${esc(histLine(d))}">${esc(histLine(d))}</div>`:""}</div>`;
     row.querySelectorAll(".rv button").forEach(b=>b.onclick=()=>{ const s=rv===b.dataset.s?"":b.dataset.s; if(s==="fail") askReason(d); else setReview(d,s,""); });
-    row.querySelector(".kcd").onclick=e=>{ e.preventDefault(); openCond(d); }; row.querySelector(".zmb").onclick=e=>{ e.preventDefault(); toggleZoom(d); };
+    row.querySelector(".kcd").onclick=e=>{ e.preventDefault(); openCond(d); };
     row.querySelector(".open-card").onclick=e=>{ e.preventDefault(); openCard(d); }; row.querySelector(".av").onclick=()=>openCard(d); row.querySelector(".av").style.cursor="pointer";
     return row;
 }
@@ -516,12 +515,12 @@ function exportRows(){ const sorted=[...data].sort((a,b)=>(b.f||0)-(a.f||0)||a.i
   return sorted.map((d,i)=>{ const rv=rvOf(d), R=reviews[rid(d)]||{}, c=condOf(d), z=zoomRec(d);
     return {"ลำดับ":i+1,"ชื่อ KOL":d.name,"ระดับ":T[d.tier]||"","ผู้ติดตาม":d.f||"","หมวด":d.cat||"","ผู้แนะนำ (Code)":codeSoft(d.code)?AGENCY+" แนะนำ":codeLabel(d.code),
       "ผลพิจารณา":rv==="pass"?"ผ่าน":rv==="fail"?"ตัดออก":"ยังไม่ได้ดู","ตัดสินโดย":rv?(R.by||""):"","เหตุผล (ถ้าตัดออก)":rv==="fail"?(R.reason||""):"",
-      "เงื่อนไขรับงาน":c?(c.t||[]).concat(c.x?[c.x]:[]).join(", "):"","เข้าประชุม ZOOM ได้":z?"ได้":"","ติ๊ก ZOOM โดย":z?(z.by||""):"",
+      "เงื่อนไขรับงาน":c?(c.t||[]).concat(c.x?[c.x]:[]).join(", "):"",
       "ระยะ / งาน":phasesOf(d).map(n=>(phOf(n)||{}).short||n).join(", "),"วันโพสต์":datesOf(d).map(lbl).join(", "),"ลิงก์":d.link||"","เพิ่มใหม่โดย":d.sug?(d.by||"ลูกค้า"):""}; }); }
 function xlsxLib(){ if(window.XLSX) return Promise.resolve(window.XLSX); return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload=()=>window.XLSX?ok(window.XLSX):no(new Error("xlsx")); sc.onerror=()=>no(new Error("xlsx")); document.head.appendChild(sc); }); }
 function downloadExcel(){ if(!data.length){ toast("ยังโหลดข้อมูลไม่เสร็จ"); return; } const rows=exportRows(), stamp=new Date().toLocaleString("sv-SE",{timeZone:"Asia/Bangkok"}).slice(0,16).replace(/[: ]/g,"-"), fn=`KOL-Board-${(CFG.FILE_TAG||"5Sense")}-${stamp}`; logEv("export","xlsx "+rows.length);
-  const np=rows.filter(r=>r["ผลพิจารณา"]==="ผ่าน").length, nf=rows.filter(r=>r["ผลพิจารณา"]==="ตัดออก").length, nz=rows.filter(r=>r["เข้าประชุม ZOOM ได้"]).length;
-  const sum=[["KOL Approval Board · "+(CFG.BRAND||"")],["ดึงข้อมูลเมื่อ",new Date().toLocaleString("th-TH",{timeZone:"Asia/Bangkok"})],["KOL ทั้งหมด",rows.length],["ผ่าน",np],["ตัดออก",nf],["ยังไม่ได้ดู",rows.length-np-nf],["เข้าประชุม ZOOM ได้",nz]];
+  const np=rows.filter(r=>r["ผลพิจารณา"]==="ผ่าน").length, nf=rows.filter(r=>r["ผลพิจารณา"]==="ตัดออก").length;
+  const sum=[["KOL Approval Board · "+(CFG.BRAND||"")],["ดึงข้อมูลเมื่อ",new Date().toLocaleString("th-TH",{timeZone:"Asia/Bangkok"})],["KOL ทั้งหมด",rows.length],["ผ่าน",np],["ตัดออก",nf],["ยังไม่ได้ดู",rows.length-np-nf]];
   xlsxLib().then(X=>{ const wb=X.utils.book_new(); const ws=X.utils.json_to_sheet(rows); ws["!cols"]=Object.keys(rows[0]).map(k=>({wch:Math.min(40,Math.max(k.length+2,...rows.map(r=>String(r[k]).length+2)))})); ws["!autofilter"]={ref:ws["!ref"]};
       X.utils.book_append_sheet(wb,ws,"รายชื่อ KOL"); const s2=X.utils.aoa_to_sheet(sum); s2["!cols"]=[{wch:22},{wch:28}]; X.utils.book_append_sheet(wb,s2,"สรุป"); X.writeFile(wb,fn+".xlsx"); toast("ดาวน์โหลด Excel แล้ว"); })
     .catch(()=>{ const keys=Object.keys(rows[0]); const q=v=>`"${String(v).replace(/"/g,'""')}"`; const csv="\ufeff"+[keys.map(q).join(",")].concat(rows.map(r=>keys.map(k=>q(r[k])).join(","))).join("\r\n");
