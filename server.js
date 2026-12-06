@@ -390,10 +390,26 @@ function fetchAvatars(p) {
     } catch (err) { return { h: h, ok: false, err: String(err && err.message || err).slice(0, 120) }; }
   });
 }
+function removeSuggestions(p) {
+  admin_(p);
+  const names = (p && p.names || []).map(String), ss = reviewSheet_().getParent(), sh = ss.getSheetByName("Suggestions"); if (!sh) return { removed: 0 };
+  const vals = sh.getDataRange().getValues(); let removed = 0;
+  for (let i = vals.length - 1; i >= 1; i--) if (names.indexOf(String(vals[i][1])) >= 0) { sh.deleteRow(i + 1); removed++; }
+  return { removed: removed };
+}
+function saveAvatar(p) {
+  admin_(p);
+  const key = avKey_(p && p.name), data = String(p && p.data || "");
+  if (!key || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/.test(data) || data.length > 45000) throw new Error("bad avatar");
+  const sh = tab_("Avatars", ["key","ชื่อ","handle","รูป","ผู้ติดตาม","เวลา"]), vals = sh.getDataRange().getValues();
+  const row = [key, String(p.name).slice(0,80), String(p.h||"").slice(0,60), data, "", new Date()];
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === key) { sh.getRange(i + 1, 1, 1, row.length).setValues([row]); return { ok: true, updated: true }; }
+  sh.appendRow(row); return { ok: true };
+}
 function listAvatars(p) {
   auth_(p);
   const ss = reviewSheet_().getParent(), sh = ss.getSheetByName("Avatars"); if (!sh) return {};
   const vals = sh.getDataRange().getValues(), out = {}; for (let i = 1; i < vals.length; i++) if (vals[i][0] && vals[i][3]) out[String(vals[i][0])] = String(vals[i][3]);
   return out;
 }
-return { getData, setReview, setPhase, setPhases, setDates, setDatesMany, setPost, snapshotDates, listSnapshots, restoreSnapshot, pmLogin, requestAccess, accessStatus, approveByLink, staffLogin, listAccess, setAccess, addSuggestion, logEvents, addKolLink, listKolLinks, addKolStats, listKolStats, listKolData, fetchAvatars, listAvatars };
+return { getData, setReview, setPhase, setPhases, setDates, setDatesMany, setPost, snapshotDates, listSnapshots, restoreSnapshot, pmLogin, requestAccess, accessStatus, approveByLink, staffLogin, listAccess, setAccess, addSuggestion, logEvents, addKolLink, listKolLinks, addKolStats, listKolStats, listKolData, fetchAvatars, listAvatars, removeSuggestions, saveAvatar };
